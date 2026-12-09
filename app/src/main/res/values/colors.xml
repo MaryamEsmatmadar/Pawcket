@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="cream">#FFF4E6</color>
+    <color name="panel">#FFF9F0</color>
+    <color name="input_bg">#FFF8EF</color>
+    <color name="input_border">#E8D9C7</color>
+
+    <color name="text_dark">#383536</color>
+    <color name="text_gray">#827A73</color>
+
+    <color name="gold">#FFCA65</color>
+    <color name="gold_dark">#E9A63F</color>
+
+    <color name="pink">#C85B68</color>
+    <color name="white">#FFFFFF</color>
+
+</resources>

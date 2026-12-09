@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cream">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:clipChildren="false">
+
+            <!-- TOP CAT AREA -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="185dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <ImageView
+                    android:id="@+id/imgTopCat"
+                    android:layout_width="280dp"
+                    android:layout_height="215dp"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:translationY="18dp"
+                    android:src="@drawable/cat_top"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Winking white cat illustration"/>
+
+            </FrameLayout>
+
+
+
+            <!-- MAIN FORM PANEL -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/panel_background">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="22dp"
+                    android:paddingEnd="22dp"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="115dp">
+
+                    <!-- TITLE -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Create Account ♡"
+                        android:textColor="@color/text_dark"
+                        android:textSize="28sp"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:gravity="center"/>
+
+                    <!-- SUBTITLE -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Join our cozy little world"
+                        android:textColor="@color/text_dark"
+                        android:textSize="16sp"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:gravity="center"/>
+
+                    <!-- USERNAME -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="20dp"
+                        android:background="@drawable/input_background"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="15dp"
+                        android:paddingEnd="15dp">
+
+                        <ImageView
+                            android:layout_width="23dp"
+                            android:layout_height="23dp"
+                            android:src="@drawable/ic_person"
+                            app:tint="@color/text_dark"
+                            android:contentDescription="Username"/>
+
+                        <EditText
+                            android:id="@+id/etUsername"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:background="@null"
+                            android:hint="Username"
+                            android:textColor="@color/text_dark"
+                            android:textColorHint="@color/text_gray"
+                            android:textSize="15sp"
+                            android:fontFamily="@font/nunito_regular"
+                            android:singleLine="true"
+                            android:inputType="textPersonName"
+                            android:autofillHints="username"/>
+                    </LinearLayout>
+
+                    <!-- EMAIL -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="11dp"
+                        android:background="@drawable/input_background"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="15dp"
+                        android:paddingEnd="15dp">
+
+                        <ImageView
+                            android:layout_width="23dp"
+                            android:layout_height="23dp"
+                            android:src="@drawable/ic_email"
+                            app:tint="@color/text_dark"
+                            android:contentDescription="Email"/>
+
+                        <EditText
+                            android:id="@+id/etEmail"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:background="@null"
+                            android:hint="Email Address"
+                            android:textColor="@color/text_dark"
+                            android:textColorHint="@color/text_gray"
+                            android:textSize="15sp"
+                            android:fontFamily="@font/nunito_regular"
+                            android:singleLine="true"
+                            android:inputType="textEmailAddress"
+                            android:autofillHints="emailAddress"/>
+                    </LinearLayout>
+
+                    <!-- PASSWORD -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="11dp"
+                        android:background="@drawable/input_background"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="15dp"
+                        android:paddingEnd="15dp">
+
+                        <ImageView
+                            android:layout_width="23dp"
+                            android:layout_height="23dp"
+                            android:src="@drawable/ic_lock"
+                            app:tint="@color/text_dark"
+                            android:contentDescription="Password"/>
+
+                        <EditText
+                            android:id="@+id/etPassword"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:background="@null"
+                            android:hint="Password"
+                            android:textColor="@color/text_dark"
+                            android:textColorHint="@color/text_gray"
+                            android:textSize="15sp"
+                            android:fontFamily="@font/nunito_regular"
+                            android:singleLine="true"
+                            android:inputType="textPassword"
+                            android:autofillHints="newPassword"/>
+
+                        <ImageView
+                            android:id="@+id/ivPasswordToggle"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_visibility_off"
+                            app:tint="@color/text_gray"
+                            android:contentDescription="Toggle password visibility"
+                            android:clickable="true"
+                            android:focusable="true"/>
+                    </LinearLayout>
+
+                    <!-- CONFIRM PASSWORD -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="11dp"
+                        android:background="@drawable/input_background"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="15dp"
+                        android:paddingEnd="15dp">
+
+                        <ImageView
+                            android:layout_width="23dp"
+                            android:layout_height="23dp"
+                            android:src="@drawable/ic_lock"
+                            app:tint="@color/text_dark"
+                            android:contentDescription="Confirm password"/>
+
+                        <EditText
+                            android:id="@+id/etConfirmPassword"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:background="@null"
+                            android:hint="Confirm Password"
+                            android:textColor="@color/text_dark"
+                            android:textColorHint="@color/text_gray"
+                            android:textSize="15sp"
+                            android:fontFamily="@font/nunito_regular"
+                            android:singleLine="true"
+                            android:inputType="textPassword"
+                            android:autofillHints="newPassword"/>
+
+                        <ImageView
+                            android:id="@+id/ivConfirmToggle"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_visibility_off"
+                            app:tint="@color/text_gray"
+                            android:contentDescription="Toggle confirm password visibility"
+                            android:clickable="true"
+                            android:focusable="true"/>
+                    </LinearLayout>
+
+                    <!-- TERMS AND CONDITIONS -->
+                    <CheckBox
+                        android:id="@+id/cbTerms"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:buttonTint="@color/text_dark"
+                        android:text="I agree to the Terms &amp; Conditions"
+                        android:textColor="@color/text_dark"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:padding="0dp"/>
+
+                    <!-- SIGN UP BUTTON -->
+                    <TextView
+                        android:id="@+id/btnSignUp"
+                        android:layout_width="match_parent"
+                        android:layout_height="62dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/signup_button_background"
+                        android:gravity="center"
+                        android:text="Sign Up   🐾"
+                        android:textColor="@color/text_dark"
+                        android:textSize="22sp"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:elevation="4dp"/>
+
+                    <!-- LOGIN -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="19dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Already have an account? "
+                            android:textColor="@color/text_dark"
+                            android:textSize="13sp"
+                            android:fontFamily="@font/nunito_regular"/>
+
+                        <TextView
+                            android:id="@+id/tvLogin"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Log In"
+                            android:textColor="@color/pink"
+                            android:textSize="14sp"
+                            android:fontFamily="@font/nunito_bold"
+                            android:clickable="true"
+                            android:focusable="true"/>
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- BOTTOM CAT -->
+                <ImageView
+                    android:id="@+id/imgBottomCat"
+                    android:layout_width="155dp"
+                    android:layout_height="105dp"
+                    android:layout_gravity="bottom|end"
+                    android:src="@drawable/cat_bottom"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Sleeping white cat illustration"/>
+
+            </FrameLayout>
+
+            <!-- EXTRA BOTTOM SPACE -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="15dp"/>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- BACK BUTTON -->
+    <ImageView
+        android:id="@+id/btnBack"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="15dp"
+        android:layout_marginTop="20dp"
+        android:padding="9dp"
+        android:src="@drawable/ic_back"
+        app:tint="@color/text_dark"
+        android:contentDescription="Go back"
+        android:clickable="true"
+        android:focusable="true"/>
+
+</FrameLayout>
