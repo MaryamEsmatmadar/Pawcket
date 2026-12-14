@@ -300,14 +300,6 @@
                 </LinearLayout>
 
                 <!-- BOTTOM CAT -->
-                <ImageView
-                    android:id="@+id/imgBottomCat"
-                    android:layout_width="155dp"
-                    android:layout_height="105dp"
-                    android:layout_gravity="bottom|end"
-                    android:src="@drawable/cat_bottom"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="Sleeping white cat illustration"/>
 
             </FrameLayout>
 

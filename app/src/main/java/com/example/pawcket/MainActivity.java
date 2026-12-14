@@ -10,6 +10,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.CheckBox;
+import android.content.Intent;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -144,15 +145,12 @@ public class MainActivity extends AppCompatActivity {
         btnSignUp.setOnClickListener(v -> registerUser());
 
         tvLogin.setOnClickListener(v -> {
-
-            Toast.makeText(
+            Intent intent = new Intent(
                     MainActivity.this,
-                    "Login screen will be opened here.",
-                    Toast.LENGTH_SHORT
-            ).show();
-
+                    LoginActivity.class
+            );
+            startActivity(intent);
         });
-
         btnBack.setOnClickListener(v -> finish());
     }
 
