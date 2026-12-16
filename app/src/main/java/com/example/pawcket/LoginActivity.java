@@ -121,6 +121,11 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         saveRememberedIdentifier(identifier);
+        // Prototype session: the current Sign Up screen does not persist accounts,
+        // so this only demonstrates navigation and Remember Me, not secure authentication.
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                .putBoolean("session_active", cbRememberMe.isChecked())
+                .apply();
 
         View focusedView = getCurrentFocus();
         if (focusedView != null) {
@@ -133,9 +138,9 @@ public class LoginActivity extends AppCompatActivity {
 
         // UI validation is ready. Real authentication requires saved user data
         // or a backend/API; the current Sign Up code does not save accounts.
-        Toast.makeText(this,
-                "Login form is valid. Authentication is not connected yet.",
-                Toast.LENGTH_LONG).show();
+        Intent homeIntent = new Intent(LoginActivity.this, HomeActivity.class);
+        homeIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(homeIntent);
     }
 
     private void saveRememberedIdentifier(String identifier) {

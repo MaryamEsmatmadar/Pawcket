@@ -176,9 +176,12 @@ public class SplashActivity extends AppCompatActivity {
                 return;
             }
 
+            android.content.SharedPreferences prefs = getSharedPreferences("PawcketLoginPrefs", MODE_PRIVATE);
+            boolean rememberedSession = prefs.getBoolean("remember_me", false)
+                    && prefs.getBoolean("session_active", false);
             Intent intent = new Intent(
                     SplashActivity.this,
-                    LoginActivity.class
+                    rememberedSession ? HomeActivity.class : LoginActivity.class
             );
 
             startActivity(intent);

@@ -18,6 +18,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
             android:orientation="vertical"
             android:clipChildren="false">
 
@@ -56,21 +57,21 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:gravity="center"
                         android:text="Welcome Back! ♡"
                         android:textColor="@color/text_dark"
-                        android:textSize="28sp"
-                        android:fontFamily="@font/nunito_extrabold"
-                        android:gravity="center"/>
+                        android:textSize="28sp" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:gravity="center"
                         android:text="Log in to continue your journey"
                         android:textColor="@color/text_dark"
-                        android:textSize="16sp"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:gravity="center"/>
+                        android:textSize="16sp" />
 
                     <!-- Username or Email -->
                     <LinearLayout
