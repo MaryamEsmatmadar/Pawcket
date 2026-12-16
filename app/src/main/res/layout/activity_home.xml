@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cream">
+
+    <!-- Home Background -->
+    <ImageView
+        android:id="@+id/homeBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/bg_home"
+        android:scaleType="centerCrop"
+        android:contentDescription="@null" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Bottom Navigation -->
+        <FrameLayout
+            android:id="@+id/pageContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <include
+                android:id="@+id/homeContent"
+                layout="@layout/activity_home_content"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/bottomNavigation"
+            android:layout_width="match_parent"
+            android:layout_height="73dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="18dp"
+            android:layout_marginBottom="22dp"
+            android:background="@drawable/panel_background"
+            android:elevation="10dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp">
+
+            <LinearLayout
+                android:id="@+id/navHome"
+                style="@style/PawcketNavItem">
+
+                <ImageView
+                    style="@style/PawcketNavIcon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_home_house" />
+
+                <TextView
+                    style="@style/PawcketNavLabel"
+                    android:text="Home"
+                    android:textSize="11.5sp" />
+
+                <View
+                    android:id="@+id/navHomeIndicator"
+                    style="@style/PawcketNavIndicator" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navRecord"
+                style="@style/PawcketNavItem">
+
+                <ImageView
+                    style="@style/PawcketNavIcon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_record_chart" />
+
+                <TextView
+                    style="@style/PawcketNavLabel"
+                    android:text="Record"
+                    android:textSize="11.5sp" />
+
+                <View
+                    android:id="@+id/navRecordIndicator"
+                    style="@style/PawcketNavIndicator" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navMeow"
+                style="@style/PawcketNavItem">
+
+                <ImageView
+                    style="@style/PawcketNavIcon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_meow_cat" />
+
+                <TextView
+                    style="@style/PawcketNavLabel"
+                    android:text="Meow"
+                    android:textSize="11.5sp" />
+
+                <View
+                    android:id="@+id/navMeowIndicator"
+                    style="@style/PawcketNavIndicator" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navBudget"
+                style="@style/PawcketNavItem">
+
+                <ImageView
+                    style="@style/PawcketNavIcon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_budget_money" />
+
+                <TextView
+                    style="@style/PawcketNavLabel"
+                    android:text="Budget"
+                    android:textSize="11.5sp" />
+
+                <View
+                    android:id="@+id/navBudgetIndicator"
+                    style="@style/PawcketNavIndicator" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navSettings"
+                style="@style/PawcketNavItem">
+
+                <ImageView
+                    style="@style/PawcketNavIcon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_settings_gear" />
+
+                <TextView
+                    style="@style/PawcketNavLabel"
+                    android:text="Settings"
+                    android:textSize="11.5sp" />
+
+                <View
+                    android:id="@+id/navSettingsIndicator"
+                    style="@style/PawcketNavIndicator" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Floating Add Button -->
+    <FrameLayout
+        android:id="@+id/btnAddTransaction"
+        android:layout_width="66dp"
+        android:layout_height="66dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="28dp"
+        android:layout_marginBottom="116dp"
+        android:background="@drawable/panel_background"
+        android:elevation="14dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Add transaction">
+
+        <ImageView
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_add_paw"
+            android:contentDescription="@null" />
+
+    </FrameLayout>
+
+</FrameLayout>
