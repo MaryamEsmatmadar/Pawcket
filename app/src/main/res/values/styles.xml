@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="KeypadButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">23sp</item>
+        <item name="android:textColor">#482923</item>
+        <item name="android:background">@drawable/bg_input</item>
+    </style>
+
+    <style name="KeypadButtonAccent" parent="KeypadButton">
+        <item name="android:textColor">#E97999</item>
+        <item name="android:background">@drawable/bg_category_pink</item>
+        <item name="android:textSize">25sp</item>
+    </style>
+
+    <style name="KeypadButtonWide" parent="KeypadButton">
+        <item name="android:layout_weight">2</item>
+    </style>
+
+    <style name="KeypadButtonConfirm" parent="KeypadButton">
+        <item name="android:background">@drawable/bg_selected_tab</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">27sp</item>
+    </style>
+
+    <style name="DetailButtonBase">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">#382B38</item>
+    </style>
+
+    <style name="DetailButtonBlue" parent="DetailButtonBase">
+        <item name="android:background">@drawable/bg_category_blue</item>
+    </style>
+
+    <style name="DetailButtonCream" parent="DetailButtonBase">
+        <item name="android:background">@drawable/bg_category_cream</item>
+
+    </style>
+
+    <style name="DetailButtonMint" parent="DetailButtonBase">
+        <item name="android:background">@drawable/bg_category_mint</item>
+
+    </style>
+
+    <style name="DetailButtonPurple" parent="DetailButtonBase">
+        <item name="android:background">@drawable/bg_category_lavender</item>
+
+    </style>
+</resources>

@@ -1,6 +1,7 @@
 package com.example.pawcket;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -111,7 +112,10 @@ public class HomeActivity extends AppCompatActivity {
         month.setText(monthName + " · Expenses");
         ((TextView) root.findViewById(R.id.tvExpenseTotal)).setText(moneyFormat.format(total("expense")));
         ((TextView) root.findViewById(R.id.tvIncomeTotal)).setText(moneyFormat.format(total("income")));
-        findViewById(R.id.btnAddTransaction).setOnClickListener(v -> showAddTransactionDialog());
+        findViewById(R.id.btnAddTransaction).setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, AddTransactionActivity.class);
+            startActivity(intent);
+        });
         View notifications = root.findViewById(R.id.btnNotifications);
         if (notifications != null)
             notifications.setOnClickListener(v -> Toast.makeText(this, "No new notifications", Toast.LENGTH_SHORT).show());
