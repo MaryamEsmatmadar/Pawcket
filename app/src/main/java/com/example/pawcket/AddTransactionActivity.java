@@ -18,8 +18,15 @@ import androidx.core.content.res.ResourcesCompat;
 
 import java.util.Calendar;
 import java.util.Locale;
+import android.content.Intent;
 
 public class AddTransactionActivity extends AppCompatActivity {
+
+    public static final String EXTRA_TITLE = "extra_title";
+    public static final String EXTRA_TYPE = "extra_type";
+    public static final String EXTRA_AMOUNT = "extra_amount";
+    public static final String EXTRA_TIME = "extra_time";
+    public static final String EXTRA_REMARK = "extra_remark";
 
     private EditText etAmount, etRemark;
 
@@ -172,6 +179,13 @@ public class AddTransactionActivity extends AppCompatActivity {
                 selectTransactionType("Transfer"));
 
         selectTransactionType("Expenses");
+
+        tabIncome.setOnClickListener(v -> {
+            Intent intent = new Intent();
+            intent.putExtra("open_income", true);
+            setResult(RESULT_OK, intent);
+            finish();
+        });
     }
 
     private void selectTransactionType(String type) {
@@ -524,55 +538,47 @@ public class AddTransactionActivity extends AppCompatActivity {
     // ------------------------------------
 
     private void confirmTransaction() {
-
         String amount = etAmount.getText().toString().trim();
-
         String remark = etRemark.getText().toString().trim();
 
         if (amount.isEmpty() || amount.equals("-")) {
-
             etAmount.setError("Enter an amount");
-
             return;
         }
 
         double numericAmount;
-
         try {
-
             numericAmount = Double.parseDouble(amount);
-
         } catch (NumberFormatException e) {
-
             etAmount.setError("Invalid amount");
-
             return;
         }
 
         if (numericAmount == 0) {
-
             etAmount.setError("Amount must be greater than zero");
-
             return;
         }
 
-        String message =
-                selectedType + "\n" +
-                        "Category: " + selectedCategory + "\n" +
-                        "Amount: " + amount + "\n" +
-                        "Account: " + currentAccount + "\n" +
-                        "Ledger: " + currentLedger;
-
-        if (!remark.isEmpty()) {
-            message += "\nRemark: " + remark;
+        String normalizedType;
+        if ("Income".equalsIgnoreCase(selectedType)) {
+            normalizedType = "income";
+        } else if ("Transfer".equalsIgnoreCase(selectedType)) {
+            normalizedType = "transfer";
+        } else {
+            normalizedType = "expense";
         }
 
-        Toast.makeText(
-                this,
-                "Transaction details:\n" + message,
-                Toast.LENGTH_LONG
-        ).show();
+        String title = remark.isEmpty() ? selectedCategory : (selectedCategory + " · " + remark);
+        long recordedAt = System.currentTimeMillis();
 
-        // Database saving will be implemented later.
+        Intent result = new Intent();
+        result.putExtra(EXTRA_TITLE, title);
+        result.putExtra(EXTRA_TYPE, normalizedType);
+        result.putExtra(EXTRA_AMOUNT, Math.abs(numericAmount));
+        result.putExtra(EXTRA_TIME, recordedAt);
+        result.putExtra(EXTRA_REMARK, remark);
+
+        setResult(RESULT_OK, result);
+        finish();
     }
 }
