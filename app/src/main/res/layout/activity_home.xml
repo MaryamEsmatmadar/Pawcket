@@ -150,7 +150,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Floating Add Button -->
+    <!-- Add button -->
     <FrameLayout
         android:id="@+id/btnAddTransaction"
         android:layout_width="66dp"
