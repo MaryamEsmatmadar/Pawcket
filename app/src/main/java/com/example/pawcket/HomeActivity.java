@@ -38,6 +38,8 @@ public class HomeActivity extends AppCompatActivity {
     private static final String DATA_PREFS = "PawcketData";
     private static final String KEY_TRANSACTIONS = "transactions_json";
     private static final String KEY_BUDGET = "monthly_budget";
+    private static final String KEY_SELECTED_LEDGER = "selected_ledger";
+    private String selectedLedger = "all"; // "all" یا "default"
 
     private FrameLayout pageContainer;
     private View homeContent;
@@ -166,6 +168,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void bindHome(View root) {
+
         if (root == null) return;
 
         TextView month = root.findViewById(R.id.tvHomeMonth);
@@ -193,8 +196,14 @@ public class HomeActivity extends AppCompatActivity {
             notifications.setOnClickListener(v -> Toast.makeText(this, "No new notifications", Toast.LENGTH_SHORT).show());
 
         View ledgers = root.findViewById(R.id.btnAllLedgers);
-        if (ledgers != null)
-            ledgers.setOnClickListener(v -> Toast.makeText(this, "All Ledgers", Toast.LENGTH_SHORT).show());
+        TextView ledgerLabel = root.findViewById(R.id.tvSelectedLedger);
+        if (ledgerLabel != null) {
+            ledgerLabel.setText("default".equals(selectedLedger) ? "Default Ledger" : "All Ledgers");
+        }
+
+        if (ledgers != null) {
+            ledgers.setOnClickListener(v -> showLedgerMenu(v, ledgerLabel));
+        }
 
         int[] shortcuts = {
                 R.id.shortcutLedger,
@@ -221,6 +230,59 @@ public class HomeActivity extends AppCompatActivity {
         if (seeAll != null) seeAll.setOnClickListener(v -> showTab(1));
 
         bindRecentTransactions(root);
+    }
+
+    private void showLedgerMenu(View anchor, TextView ledgerLabel) {
+        View popupView = getLayoutInflater().inflate(R.layout.popup_ledger_menu, null, false);
+
+        android.widget.PopupWindow popupWindow = new android.widget.PopupWindow(
+                popupView,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+        );
+        popupWindow.setElevation(12f);
+        popupWindow.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        popupWindow.setOutsideTouchable(true);
+
+        View optAll = popupView.findViewById(R.id.optionAllLedgers);
+        View optDefault = popupView.findViewById(R.id.optionDefaultLedger);
+        TextView tvAll = popupView.findViewById(R.id.tvOptionAllLedgers);
+        TextView tvDefault = popupView.findViewById(R.id.tvOptionDefaultLedger);
+        View checkAll = popupView.findViewById(R.id.checkAllLedgers);
+        View checkDefault = popupView.findViewById(R.id.checkDefaultLedger);
+
+        boolean isDefault = "default".equals(selectedLedger);
+        checkAll.setVisibility(isDefault ? View.GONE : View.VISIBLE);
+        checkDefault.setVisibility(isDefault ? View.VISIBLE : View.GONE);
+        tvAll.setTextColor(getColor(isDefault ? R.color.text_dark : R.color.pink));
+        tvDefault.setTextColor(getColor(isDefault ? R.color.pink : R.color.text_dark));
+
+        optAll.setOnClickListener(v -> {
+            selectedLedger = "all";
+            if (ledgerLabel != null) ledgerLabel.setText("All Ledgers");
+            saveSelectedLedger();
+            popupWindow.dismiss();
+            showTab(0);
+        });
+
+        optDefault.setOnClickListener(v -> {
+            selectedLedger = "default";
+            if (ledgerLabel != null) ledgerLabel.setText("Default Ledger");
+            saveSelectedLedger();
+            popupWindow.dismiss();
+            showTab(0);
+        });
+
+        int offsetY = (int) (6 * getResources().getDisplayMetrics().density);
+        popupWindow.showAsDropDown(anchor, 0, offsetY);
+    }
+
+    private void saveSelectedLedger() {
+        getSharedPreferences(DATA_PREFS, MODE_PRIVATE)
+                .edit()
+                .putString(KEY_SELECTED_LEDGER, selectedLedger)
+                .apply();
     }
 
     private void bindRecentTransactions(View root) {
