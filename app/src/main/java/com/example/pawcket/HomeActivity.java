@@ -5,18 +5,23 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONArray;
@@ -27,6 +32,9 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Locale;
 
 public class HomeActivity extends AppCompatActivity {
@@ -34,6 +42,9 @@ public class HomeActivity extends AppCompatActivity {
     private static final String DATA_PREFS = "PawcketData";
     private static final String KEY_TRANSACTIONS = "transactions_json";
     private static final String KEY_BUDGET = "monthly_budget";
+    private static final String KEY_SELECTED_LEDGER = "selected_ledger";
+
+    private String selectedLedger = "all";
 
     private FrameLayout pageContainer;
     private View homeContent;
@@ -46,6 +57,9 @@ public class HomeActivity extends AppCompatActivity {
 
     private final ArrayList<Transaction> transactions = new ArrayList<>();
     private final DecimalFormat moneyFormat = new DecimalFormat("#,##0.##");
+    private final SimpleDateFormat timeFormat =
+            new SimpleDateFormat("MMM dd, HH:mm", Locale.ENGLISH);
+    private ActivityResultLauncher<Intent> addTransactionLauncher;
 
     private int selectedTab = 0;
 
@@ -59,9 +73,22 @@ public class HomeActivity extends AppCompatActivity {
 
     private static Calendar createRecordMonth() {
         Calendar calendar = Calendar.getInstance();
-        calendar.set(2026, Calendar.DECEMBER, 1, 0, 0, 0);
+        calendar.set(Calendar.DAY_OF_MONTH, 1);
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
         return calendar;
+    }
+
+    private static class CategorySummary {
+        String category;
+        double amount;
+
+        CategorySummary(String category, double amount) {
+            this.category = category;
+            this.amount = amount;
+        }
     }
 
     private static class Transaction {
@@ -92,7 +119,59 @@ public class HomeActivity extends AppCompatActivity {
         navBudget = findViewById(R.id.navBudget);
         navSettings = findViewById(R.id.navSettings);
 
+        selectedLedger = getSharedPreferences(DATA_PREFS, MODE_PRIVATE)
+                .getString(KEY_SELECTED_LEDGER, "all");
+
         loadTransactions();
+
+        addTransactionLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() != RESULT_OK
+                            || result.getData() == null) {
+                        return;
+                    }
+
+                    Intent data = result.getData();
+
+                    // AddTransactionActivity can route the user to AddIncomeActivity.
+                    if (data.getBooleanExtra("open_income", false)) {
+                        Intent incomeIntent = new Intent(
+                                HomeActivity.this,
+                                AddIncomeActivity.class
+                        );
+                        addTransactionLauncher.launch(incomeIntent);
+                        return;
+                    }
+
+                    String type = data.getStringExtra(AddTransactionActivity.EXTRA_TYPE);
+                    if (!"income".equals(type)) {
+                        type = "expense";
+                    }
+
+                    String title = data.getStringExtra(AddTransactionActivity.EXTRA_TITLE);
+                    if (title == null || title.trim().isEmpty()) {
+                        title = "income".equals(type) ? "Income" : "Expense";
+                    }
+
+                    double amount = data.getDoubleExtra(
+                            AddTransactionActivity.EXTRA_AMOUNT, 0
+                    );
+                    long time = data.getLongExtra(
+                            AddTransactionActivity.EXTRA_TIME,
+                            System.currentTimeMillis()
+                    );
+
+                    if (amount > 0 && !Double.isNaN(amount)
+                            && !Double.isInfinite(amount)) {
+                        transactions.add(new Transaction(
+                                title.trim(), type, amount, time
+                        ));
+                        saveTransactions();
+                        showTab(0);
+                    }
+                }
+        );
 
         navHome.setOnClickListener(v -> showTab(0));
         navRecord.setOnClickListener(v -> showTab(1));
@@ -109,8 +188,13 @@ public class HomeActivity extends AppCompatActivity {
 
         switch (tab) {
             case 0:
-                pageContainer.addView(homeContent);
-                bindHome(homeContent);
+                if (homeContent != null) {
+                    if (homeContent.getParent() instanceof ViewGroup) {
+                        ((ViewGroup) homeContent.getParent()).removeView(homeContent);
+                    }
+                    pageContainer.addView(homeContent);
+                    bindHome(homeContent);
+                }
                 break;
 
             case 1:
@@ -167,64 +251,67 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void bindHome(View root) {
-        TextView month = root.findViewById(R.id.tvHomeMonth);
-        String monthName = new SimpleDateFormat("MMM", Locale.getDefault())
-                .format(Calendar.getInstance().getTime());
+        if (root == null) return;
 
-        month.setText(monthName + " · Expenses");
+        TextView month = root.findViewById(R.id.tvHomeMonth);
+        if (month != null) {
+            String monthName = new SimpleDateFormat("MMM", Locale.getDefault())
+                    .format(Calendar.getInstance().getTime());
+            month.setText(monthName + " · Expenses");
+        }
 
         TextView expenseTotal = root.findViewById(R.id.tvExpenseTotal);
+        if (expenseTotal != null) {
+            expenseTotal.setText(moneyFormat.format(total("expense")));
+        }
+
         TextView incomeTotal = root.findViewById(R.id.tvIncomeTotal);
+        if (incomeTotal != null) {
+            incomeTotal.setText(moneyFormat.format(total("income")));
+        }
 
-        expenseTotal.setText(moneyFormat.format(total("expense")));
-        incomeTotal.setText(moneyFormat.format(total("income")));
-
-        View addTransaction = findViewById(R.id.btnAddTransaction);
-        if (addTransaction != null) {
-            addTransaction.setOnClickListener(v -> {
+        View addButton = findViewById(R.id.btnAddTransaction);
+        if (addButton != null) {
+            addButton.setOnClickListener(v -> {
                 Intent intent = new Intent(
                         HomeActivity.this,
                         AddTransactionActivity.class
                 );
-                startActivity(intent);
+                addTransactionLauncher.launch(intent);
             });
         }
 
         View notifications = root.findViewById(R.id.btnNotifications);
         if (notifications != null) {
-            notifications.setOnClickListener(v ->
-                    Toast.makeText(
-                            this,
-                            "No new notifications",
-                            Toast.LENGTH_SHORT
-                    ).show()
-            );
+            notifications.setOnClickListener(v -> Toast.makeText(
+                    this, "No new notifications", Toast.LENGTH_SHORT
+            ).show());
         }
 
         View ledgers = root.findViewById(R.id.btnAllLedgers);
-        if (ledgers != null) {
-            ledgers.setOnClickListener(v ->
-                    Toast.makeText(
-                            this,
-                            "All Ledgers",
-                            Toast.LENGTH_SHORT
-                    ).show()
+        TextView ledgerLabel = root.findViewById(R.id.tvSelectedLedger);
+        if (ledgerLabel != null) {
+            ledgerLabel.setText(
+                    "default".equals(selectedLedger)
+                            ? "Default Ledger" : "All Ledgers"
             );
         }
+        if (ledgers != null) {
+            ledgers.setOnClickListener(v -> showLedgerMenu(v, ledgerLabel));
+        }
 
-        View shortcutLedger = root.findViewById(R.id.shortcutLedger);
-        View shortcutRecurring = root.findViewById(R.id.shortcutRecurring);
-        View shortcutCategory = root.findViewById(R.id.shortcutCategory);
-        View shortcutReimburse = root.findViewById(R.id.shortcutReimburse);
-        View shortcutBookmarks = root.findViewById(R.id.shortcutBookmarks);
+        int[] shortcutIds = {
+                R.id.shortcutLedger,
+                R.id.shortcutRecurring,
+                R.id.shortcutCategory,
+                R.id.shortcutReimburse,
+                R.id.shortcutBookmarks
+        };
+        for (int id : shortcutIds) {
+            View shortcut = root.findViewById(id);
+            if (shortcut != null) shortcut.setOnClickListener(v -> showTab(1));
+        }
 
-        if (shortcutLedger != null) shortcutLedger.setOnClickListener(v -> showTab(1));
-        if (shortcutRecurring != null) shortcutRecurring.setOnClickListener(v -> showTab(1));
-        if (shortcutCategory != null) shortcutCategory.setOnClickListener(v -> showTab(1));
-        if (shortcutReimburse != null) shortcutReimburse.setOnClickListener(v -> showTab(1));
-        if (shortcutBookmarks != null) shortcutBookmarks.setOnClickListener(v -> showTab(1));
-
-        // This is the existing Home-page chart host, not part of the Record layout.
         LinearLayout chartHost = root.findViewById(R.id.chartHost);
         if (chartHost != null) {
             chartHost.removeAllViews();
@@ -236,6 +323,152 @@ public class HomeActivity extends AppCompatActivity {
                     )
             );
         }
+
+        View seeAll = root.findViewById(R.id.btnSeeAllActivity);
+        if (seeAll != null) seeAll.setOnClickListener(v -> showTab(1));
+
+        bindRecentTransactions(root);
+    }
+
+    private void showLedgerMenu(View anchor, TextView ledgerLabel) {
+        View popupView = getLayoutInflater().inflate(
+                R.layout.popup_ledger_menu, null, false
+        );
+
+        PopupWindow popupWindow = new PopupWindow(
+                popupView,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+        );
+        popupWindow.setElevation(12f);
+        popupWindow.setBackgroundDrawable(
+                new ColorDrawable(android.graphics.Color.TRANSPARENT)
+        );
+        popupWindow.setOutsideTouchable(true);
+
+        View optionAll = popupView.findViewById(R.id.optionAllLedgers);
+        View optionDefault = popupView.findViewById(R.id.optionDefaultLedger);
+        TextView textAll = popupView.findViewById(R.id.tvOptionAllLedgers);
+        TextView textDefault = popupView.findViewById(R.id.tvOptionDefaultLedger);
+        View checkAll = popupView.findViewById(R.id.checkAllLedgers);
+        View checkDefault = popupView.findViewById(R.id.checkDefaultLedger);
+
+        boolean isDefault = "default".equals(selectedLedger);
+        checkAll.setVisibility(isDefault ? View.GONE : View.VISIBLE);
+        checkDefault.setVisibility(isDefault ? View.VISIBLE : View.GONE);
+        textAll.setTextColor(getColor(isDefault ? R.color.text_dark : R.color.pink));
+        textDefault.setTextColor(getColor(isDefault ? R.color.pink : R.color.text_dark));
+
+        optionAll.setOnClickListener(v -> {
+            selectedLedger = "all";
+            if (ledgerLabel != null) ledgerLabel.setText("All Ledgers");
+            saveSelectedLedger();
+            popupWindow.dismiss();
+            showTab(0);
+        });
+
+        optionDefault.setOnClickListener(v -> {
+            selectedLedger = "default";
+            if (ledgerLabel != null) ledgerLabel.setText("Default Ledger");
+            saveSelectedLedger();
+            popupWindow.dismiss();
+            showTab(0);
+        });
+
+        int offsetY = (int) (6 * getResources().getDisplayMetrics().density);
+        popupWindow.showAsDropDown(anchor, 0, offsetY);
+    }
+
+    private void saveSelectedLedger() {
+        getSharedPreferences(DATA_PREFS, MODE_PRIVATE)
+                .edit()
+                .putString(KEY_SELECTED_LEDGER, selectedLedger)
+                .apply();
+    }
+
+    private void bindRecentTransactions(View root) {
+        ViewGroup container = root.findViewById(R.id.recentTransactionsContainer);
+        if (container == null) return;
+
+        container.removeAllViews();
+
+        if (transactions.isEmpty()) {
+            container.addView(body("No transactions yet."));
+            return;
+        }
+
+        int shown = 0;
+        for (int i = transactions.size() - 1; i >= 0 && shown < 5; i--, shown++) {
+            Transaction transaction = transactions.get(i);
+            View row = getLayoutInflater().inflate(
+                    R.layout.item_recent_activity, container, false
+            );
+
+            ImageView icon = row.findViewById(R.id.ivCategoryIcon);
+            TextView titleView = row.findViewById(R.id.tvActivityTitle);
+            TextView timeView = row.findViewById(R.id.tvActivityTime);
+            TextView amountView = row.findViewById(R.id.tvActivityAmount);
+
+            titleView.setText(transaction.title);
+            timeView.setText(timeFormat.format(new Date(transaction.time)));
+
+            boolean isIncome = "income".equals(transaction.type);
+            amountView.setText(
+                    (isIncome ? "+" : "-")
+                            + String.format(Locale.ENGLISH, "%.2f", transaction.amount)
+            );
+            amountView.setTextColor(isIncome ? 0xFF3A9D72 : 0xFFE06C75);
+
+            icon.setBackgroundResource(
+                    isIncome ? R.drawable.bg_category_mint : R.drawable.bg_category_cream
+            );
+            icon.setImageResource(resolveCategoryIcon(transaction.title, isIncome));
+
+            container.addView(row);
+        }
+    }
+
+    // These are the drawable resources already present in the Pawcket project.
+    private int resolveCategoryIcon(String title, boolean isIncome) {
+        String lower = title == null ? "" : title.toLowerCase(Locale.ROOT);
+
+        if (isIncome) {
+            if (lower.contains("cash")) return R.drawable.ic_category_cash;
+            if (lower.contains("coffer")) return R.drawable.ic_category_coffer;
+            if (lower.contains("deposit")) return R.drawable.ic_category_deposit;
+            if (lower.contains("interest")) return R.drawable.ic_category_interest;
+            if (lower.contains("bonus")) return R.drawable.ic_category_bonus;
+            if (lower.contains("sales")) return R.drawable.ic_category_sales;
+            if (lower.contains("stock")) return R.drawable.ic_category_stock;
+            if (lower.contains("salary")) return R.drawable.ic_category_salary;
+            if (lower.contains("bond")) return R.drawable.ic_category_bond;
+            if (lower.contains("other")) return R.drawable.ic_category_other;
+            if (lower.contains("saving")) return R.drawable.ic_category_saving;
+            return R.drawable.ic_budget_money;
+        }
+
+        if (lower.contains("burger")) return R.drawable.ic_category_burger;
+        if (lower.contains("fruit")) return R.drawable.ic_category_fruit;
+        if (lower.contains("drink")) return R.drawable.ic_category_drink;
+        if (lower.contains("dessert")) return R.drawable.ic_category_dessert;
+        if (lower.contains("saving")) return R.drawable.ic_category_saving;
+        if (lower.contains("greens")) return R.drawable.ic_category_greens;
+        if (lower.contains("coffee")) return R.drawable.ic_category_coffee;
+        if (lower.contains("transport") || lower.contains("bus")) return R.drawable.ic_category_bus;
+        if (lower.contains("study")) return R.drawable.ic_category_study;
+        if (lower.contains("plane")) return R.drawable.ic_category_plane;
+        if (lower.contains("shoes")) return R.drawable.ic_category_shoes;
+        if (lower.contains("clothes")) return R.drawable.ic_category_clothes;
+        if (lower.contains("watch")) return R.drawable.ic_category_watch;
+        if (lower.contains("cosmetic")) return R.drawable.ic_category_cosmetic;
+        if (lower.contains("game")) return R.drawable.ic_category_game;
+        if (lower.contains("sport")) return R.drawable.ic_category_sport;
+        if (lower.contains("clean")) return R.drawable.ic_category_clean;
+        if (lower.contains("medical")) return R.drawable.ic_category_medical;
+        if (lower.contains("party")) return R.drawable.ic_category_party;
+
+        return R.drawable.ic_budget_money;
     }
 
     private double total(String type) {
@@ -317,6 +550,36 @@ public class HomeActivity extends AppCompatActivity {
     private ArrayList<Transaction> recordsForMonth(String type) {
         ArrayList<Transaction> result = new ArrayList<>();
 
+        if (transactions.isEmpty()) {
+            return result;
+        }
+
+        // Check if there are matching transactions in the current recordMonth
+        boolean hasMatch = false;
+        for (Transaction transaction : transactions) {
+            if (type == null || type.equals(transaction.type)) {
+                Calendar date = Calendar.getInstance();
+                date.setTimeInMillis(transaction.time);
+                if (date.get(Calendar.YEAR) == recordMonth.get(Calendar.YEAR)
+                        && date.get(Calendar.MONTH) == recordMonth.get(Calendar.MONTH)) {
+                    hasMatch = true;
+                    break;
+                }
+            }
+        }
+
+        // If no match in current recordMonth, align recordMonth to the latest matching transaction's month
+        if (!hasMatch) {
+            for (int i = transactions.size() - 1; i >= 0; i--) {
+                Transaction transaction = transactions.get(i);
+                if (type == null || type.equals(transaction.type)) {
+                    recordMonth.setTimeInMillis(transaction.time);
+                    recordMonth.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                }
+            }
+        }
+
         for (Transaction transaction : transactions) {
             Calendar date = Calendar.getInstance();
             date.setTimeInMillis(transaction.time);
@@ -342,35 +605,65 @@ public class HomeActivity extends AppCompatActivity {
     private void bindRecordCharts(View root) {
         ArrayList<Transaction> income = recordsForMonth("income");
 
+        TextView monthTv = root.findViewById(R.id.tvRecordMonth);
+        if (monthTv != null) {
+            String monthStr = new SimpleDateFormat("MMM yyyy", Locale.ENGLISH)
+                    .format(recordMonth.getTime());
+            monthTv.setText("Monthly\n" + monthStr);
+        }
+
         double totalIncome = 0;
         for (Transaction transaction : income) {
             totalIncome += transaction.amount;
         }
 
         TextView totalView = root.findViewById(R.id.tvRecordIncomeTotal);
-        totalView.setText(moneyFormat.format(totalIncome));
-
-        // Update the Donut Custom View. Its view itself is declared in XML.
-        IncomeDonutView donut = root.findViewById(R.id.recordIncomeDonut);
-        ArrayList<Double> donutValues = new ArrayList<>();
-
-        for (int i = 0; i < Math.min(4, income.size()); i++) {
-            donutValues.add(income.get(i).amount);
+        if (totalView != null) {
+            totalView.setText(moneyFormat.format(totalIncome));
         }
 
-        if (income.size() > 4) {
-            double otherAmount = 0;
+        // Group income by category name for Donut Chart and Legend
+        ArrayList<CategorySummary> summaries = new ArrayList<>();
+        LinkedHashMap<String, Double> categoryMap = new LinkedHashMap<>();
 
-            for (int i = 4; i < income.size(); i++) {
-                otherAmount += income.get(i).amount;
+        for (Transaction transaction : income) {
+            String cat = transaction.title;
+            if (cat != null && cat.contains(" · ")) {
+                cat = cat.split(" · ")[0];
+            }
+            if (cat == null || cat.trim().isEmpty()) {
+                cat = "Income";
+            }
+            Double prev = categoryMap.get(cat);
+            categoryMap.put(cat, (prev != null ? prev : 0.0) + transaction.amount);
+        }
+
+        for (Map.Entry<String, Double> entry : categoryMap.entrySet()) {
+            summaries.add(new CategorySummary(entry.getKey(), entry.getValue()));
+        }
+
+        Collections.sort(summaries, (a, b) -> Double.compare(b.amount, a.amount));
+
+        // Update the Donut Custom View
+        IncomeDonutView donut = root.findViewById(R.id.recordIncomeDonut);
+        if (donut != null) {
+            ArrayList<Double> donutValues = new ArrayList<>();
+            for (int i = 0; i < Math.min(4, summaries.size()); i++) {
+                donutValues.add(summaries.get(i).amount);
             }
 
-            donutValues.add(otherAmount);
+            if (summaries.size() > 4) {
+                double otherAmount = 0;
+                for (int i = 4; i < summaries.size(); i++) {
+                    otherAmount += summaries.get(i).amount;
+                }
+                donutValues.add(otherAmount);
+            }
+
+            donut.setValues(donutValues);
         }
 
-        donut.setValues(donutValues);
-
-        // Update the five Legend rows already defined in XML.
+        // Update the five Legend rows
         int[] legendNameIds = {
                 R.id.recordLegendName1,
                 R.id.recordLegendName2,
@@ -391,31 +684,29 @@ public class HomeActivity extends AppCompatActivity {
             String legendName = "-----";
             double legendAmount = 0;
 
-            if (i < Math.min(4, income.size())) {
-                legendName = income.get(i).title;
-                legendAmount = income.get(i).amount;
-            } else if (i == 4 && income.size() > 4) {
+            if (i < Math.min(4, summaries.size())) {
+                legendName = summaries.get(i).category;
+                legendAmount = summaries.get(i).amount;
+            } else if (i == 4 && summaries.size() > 4) {
                 legendName = "Other";
 
-                for (int j = 4; j < income.size(); j++) {
-                    legendAmount += income.get(j).amount;
+                for (int j = 4; j < summaries.size(); j++) {
+                    legendAmount += summaries.get(j).amount;
                 }
             }
 
-            double share = totalIncome > 0
-                    ? legendAmount * 100d / totalIncome
-                    : 0;
+            double share = totalIncome > 0 ? legendAmount * 100d / totalIncome : 0;
 
             TextView nameView = root.findViewById(legendNameIds[i]);
             TextView percentView = root.findViewById(legendPercentIds[i]);
 
-            nameView.setText(legendName);
-            percentView.setText(
-                    String.format(Locale.getDefault(), "%.2f%%", share)
-            );
+            if (nameView != null) nameView.setText(legendName);
+            if (percentView != null) {
+                percentView.setText(String.format(Locale.getDefault(), "%.2f%%", share));
+            }
         }
 
-        // Update the three income rows already defined in XML.
+        // Update top 3 income item rows
         int[] incomeNameIds = {
                 R.id.recordIncomeName1,
                 R.id.recordIncomeName2,
@@ -439,43 +730,38 @@ public class HomeActivity extends AppCompatActivity {
             double amount = 0;
             double share = 0;
 
-            if (i < income.size()) {
-                Transaction transaction = income.get(i);
-                title = transaction.title;
-                amount = transaction.amount;
-                share = totalIncome > 0
-                        ? transaction.amount * 100d / totalIncome
-                        : 0;
+            if (i < summaries.size()) {
+                title = summaries.get(i).category;
+                amount = summaries.get(i).amount;
+                share = totalIncome > 0 ? amount * 100d / totalIncome : 0;
             }
 
             TextView nameView = root.findViewById(incomeNameIds[i]);
             TextView amountView = root.findViewById(incomeAmountIds[i]);
             TextView percentView = root.findViewById(incomePercentIds[i]);
 
-            nameView.setText(title);
-            amountView.setText(moneyFormat.format(amount));
-            percentView.setText(
-                    String.format(Locale.getDefault(), "%.2f%%", share)
-            );
+            if (nameView != null) nameView.setText(title);
+            if (amountView != null) amountView.setText(moneyFormat.format(amount));
+            if (percentView != null) {
+                percentView.setText(String.format(Locale.getDefault(), "%.2f%%", share));
+            }
         }
 
-        // Curve currently displays Income only. No filter action is attached.
+        // Update curve view
         double[] weeklyIncome = new double[5];
 
-        for (Transaction transaction : recordsForMonth("income")) {
+        for (Transaction transaction : income) {
             Calendar date = Calendar.getInstance();
             date.setTimeInMillis(transaction.time);
 
-            int week = Math.min(
-                    4,
-                    (date.get(Calendar.DAY_OF_MONTH) - 1) / 7
-            );
-
+            int week = Math.min(4, (date.get(Calendar.DAY_OF_MONTH) - 1) / 7);
             weeklyIncome[week] += transaction.amount;
         }
 
         IncomeCurveView curve = root.findViewById(R.id.recordIncomeCurve);
-        curve.setValues(weeklyIncome);
+        if (curve != null) {
+            curve.setValues(weeklyIncome);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -721,7 +1007,7 @@ public class HomeActivity extends AppCompatActivity {
 
             Calendar now = Calendar.getInstance();
             float max = 1f;
-            float[] monthlyIncome = new float[6];
+            float[] monthlyExpenses = new float[6];
 
             for (Transaction transaction : transactions) {
                 Calendar date = Calendar.getInstance();
@@ -732,15 +1018,15 @@ public class HomeActivity extends AppCompatActivity {
                                 + now.get(Calendar.MONTH)
                                 - date.get(Calendar.MONTH);
 
-                if ("income".equals(transaction.type)
+                if ("expense".equals(transaction.type)
                         && difference >= 0
                         && difference < 6) {
-                    monthlyIncome[5 - difference] +=
+                    monthlyExpenses[5 - difference] +=
                             (float) transaction.amount;
                 }
             }
 
-            for (float value : monthlyIncome) {
+            for (float value : monthlyExpenses) {
                 max = Math.max(max, value);
             }
 
@@ -748,8 +1034,8 @@ public class HomeActivity extends AppCompatActivity {
             float baseline = height - 26;
             float chartHeight = height - 48;
 
-            for (int i = 0; i < monthlyIncome.length; i++) {
-                float barHeight = chartHeight * monthlyIncome[i] / max;
+            for (int i = 0; i < monthlyExpenses.length; i++) {
+                float barHeight = chartHeight * monthlyExpenses[i] / max;
                 float left = 18 + i * slot + slot * 0.22f;
 
                 paint.setColor(0xFFF2B9B8);

@@ -284,7 +284,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/nunito_medium"
-                        android:text="Bonus"
+                        android:text="Sales"
                         android:textColor="#35201E"
                         android:textSize="13sp" />
                 </LinearLayout>
